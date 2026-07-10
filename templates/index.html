@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Gemini AI Assistant with conversation memory and Google Search."
+    >
+
+    <title>Gemini AI Assistant</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="background-decoration decoration-one"></div>
+<div class="background-decoration decoration-two"></div>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+
+            <div class="brand-row">
+
+                <div class="brand-logo">
+                    ✦
+                </div>
+
+                <div>
+                    <h1>Gemini AI</h1>
+                    <span>Intelligent Assistant</span>
+                </div>
+
+            </div>
+
+            <button
+                class="mobile-close"
+                id="mobileClose"
+                type="button"
+                aria-label="Close sidebar"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="sidebar-description">
+            Ask questions, generate code, continue previous conversations,
+            and explore ideas using Google Gemini.
+        </div>
+
+        <div class="assistant-status">
+
+            <div class="status-icon">
+                <span class="online-dot"></span>
+            </div>
+
+            <div>
+                <strong>Assistant Online</strong>
+                <span>
+                    {% if search_enabled %}
+                        Google Search enabled
+                    {% else %}
+                        Standard AI mode
+                    {% endif %}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="sidebar-section">
+
+            <p class="sidebar-label">Capabilities</p>
+
+            <div class="capability-list">
+
+                <div class="capability-item">
+                    <span>🧠</span>
+
+                    <div>
+                        <strong>Conversation Memory</strong>
+                        <small>Remembers previous messages</small>
+                    </div>
+                </div>
+
+                <div class="capability-item">
+                    <span>💻</span>
+
+                    <div>
+                        <strong>Code Assistance</strong>
+                        <small>Generate and explain code</small>
+                    </div>
+                </div>
+
+                <div class="capability-item">
+                    <span>🌐</span>
+
+                    <div>
+                        <strong>Real-Time Search</strong>
+                        <small>Current information support</small>
+                    </div>
+                </div>
+
+                <div class="capability-item">
+                    <span>✨</span>
+
+                    <div>
+                        <strong>Creative Answers</strong>
+                        <small>Ideas, writing and planning</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="sidebar-footer">
+
+            <form
+                action="{{ url_for('clear_chat') }}"
+                method="POST"
+                onsubmit="return confirmClearChat();"
+            >
+                <button class="clear-chat-button" type="submit">
+                    <span>🗑️</span>
+                    Clear conversation
+                </button>
+            </form>
+
+            <div class="internship-card">
+                <span>QSkill Internship Project</span>
+                <strong>Python Development</strong>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- Main section -->
+    <main class="main-panel">
+
+        <header class="top-header">
+
+            <div class="header-left">
+
+                <button
+                    class="menu-button"
+                    id="menuButton"
+                    type="button"
+                    aria-label="Open sidebar"
+                >
+                    ☰
+                </button>
+
+                <div>
+                    <h2>AI Conversation</h2>
+                    <p>Powered by Google Gemini</p>
+                </div>
+
+            </div>
+
+            <div class="header-actions">
+
+                {% if search_enabled %}
+                    <span class="search-status">
+                        🌐 Search enabled
+                    </span>
+                {% endif %}
+
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Toggle dark mode"
+                >
+                    🌙
+                </button>
+
+            </div>
+
+        </header>
+
+        <section
+            class="messages-container"
+            id="messagesContainer"
+        >
+
+            {% if not history %}
+
+                <div class="welcome-section">
+
+                    <div class="welcome-logo">
+                        ✦
+                    </div>
+
+                    <span class="welcome-badge">
+                        Gemini-powered assistant
+                    </span>
+
+                    <h2>How can I help you today?</h2>
+
+                    <p>
+                        Start a conversation, request code, explore a topic,
+                        or test the assistant’s memory.
+                    </p>
+
+                    <div class="suggestion-grid">
+
+                        <button
+                            class="suggestion-card"
+                            type="button"
+                            data-message="Explain machine learning in simple words."
+                        >
+                            <span class="suggestion-icon purple">🧠</span>
+
+                            <div>
+                                <strong>Learn a concept</strong>
+                                <small>Explain machine learning simply</small>
+                            </div>
+
+                            <span class="suggestion-arrow">→</span>
+                        </button>
+
+                        <button
+                            class="suggestion-card"
+                            type="button"
+                            data-message="Write a Python program to generate the Fibonacci series."
+                        >
+                            <span class="suggestion-icon blue">💻</span>
+
+                            <div>
+                                <strong>Generate Python code</strong>
+                                <small>Create a Fibonacci program</small>
+                            </div>
+
+                            <span class="suggestion-arrow">→</span>
+                        </button>
+
+                        <button
+                            class="suggestion-card"
+                            type="button"
+                            data-message="My name is Kamal Solanki. Remember my name."
+                        >
+                            <span class="suggestion-icon green">💾</span>
+
+                            <div>
+                                <strong>Test memory</strong>
+                                <small>Ask Gemini to remember your name</small>
+                            </div>
+
+                            <span class="suggestion-arrow">→</span>
+                        </button>
+
+                        <button
+                            class="suggestion-card"
+                            type="button"
+                            data-message="Give me five innovative AI startup ideas."
+                        >
+                            <span class="suggestion-icon orange">✨</span>
+
+                            <div>
+                                <strong>Generate ideas</strong>
+                                <small>Explore AI startup concepts</small>
+                            </div>
+
+                            <span class="suggestion-arrow">→</span>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            {% for item in history %}
+
+                <article class="message-row {{ item.role }}">
+
+                    <div class="message-avatar">
+
+                        {% if item.role == "user" %}
+                            KS
+                        {% else %}
+                            ✦
+                        {% endif %}
+
+                    </div>
+
+                    <div class="message-wrapper">
+
+                        <div class="message-meta">
+
+                            <span class="message-author">
+
+                                {% if item.role == "user" %}
+                                    You
+                                {% else %}
+                                    Gemini Assistant
+                                {% endif %}
+
+                            </span>
+
+                            {% if item.timestamp %}
+                                <span class="message-time">
+                                    {{ item.timestamp }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="message-bubble">
+                            {{ item.message }}
+                        </div>
+
+                        {% if item.role == "assistant" %}
+
+                            <div class="message-actions">
+
+                                <button
+                                    type="button"
+                                    onclick="copyResponse(this)"
+                                >
+                                    📋 Copy
+                                </button>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+            {% if error %}
+
+                <div class="error-card">
+                    <span>⚠️</span>
+
+                    <div>
+                        <strong>Unable to generate response</strong>
+                        <p>{{ error }}</p>
+                    </div>
+                </div>
+
+            {% endif %}
+
+            <div
+                class="typing-row"
+                id="typingIndicator"
+            >
+
+                <div class="message-avatar assistant">
+                    ✦
+                </div>
+
+                <div class="typing-content">
+
+                    <span>Gemini is thinking</span>
+
+                    <div class="typing-dots">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="composer-section">
+
+            <form
+                method="POST"
+                class="composer"
+                id="messageForm"
+            >
+
+                <textarea
+                    id="messageInput"
+                    name="message"
+                    placeholder="Message Gemini AI..."
+                    rows="1"
+                    maxlength="5000"
+                    required
+                ></textarea>
+
+                <button
+                    class="send-button"
+                    id="sendButton"
+                    type="submit"
+                >
+                    <span>Send</span>
+                    <span>➤</span>
+                </button>
+
+            </form>
+
+            <div class="composer-footer">
+
+                <span id="characterCount">
+                    0 / 5000
+                </span>
+
+                <span>
+                    Gemini may make mistakes. Verify important information.
+                </span>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.getElementById("menuButton");
+    const mobileClose = document.getElementById("mobileClose");
+
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+
+    const messagesContainer =
+        document.getElementById("messagesContainer");
+
+    const typingIndicator =
+        document.getElementById("typingIndicator");
+
+    const characterCount =
+        document.getElementById("characterCount");
+
+    const themeToggle =
+        document.getElementById("themeToggle");
+
+
+    function scrollToBottom() {
+        if (messagesContainer) {
+            messagesContainer.scrollTop =
+                messagesContainer.scrollHeight;
+        }
+    }
+
+
+    function confirmClearChat() {
+        return confirm(
+            "Are you sure you want to clear the entire conversation?"
+        );
+    }
+
+
+    function copyResponse(button) {
+        const bubble =
+            button.closest(".message-wrapper")
+                .querySelector(".message-bubble");
+
+        navigator.clipboard
+            .writeText(bubble.innerText)
+            .then(() => {
+                const originalText = button.innerHTML;
+
+                button.innerHTML = "✅ Copied";
+
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 1500);
+            });
+    }
+
+
+    document
+        .querySelectorAll(".suggestion-card")
+        .forEach((card) => {
+            card.addEventListener("click", () => {
+                messageInput.value = card.dataset.message;
+                messageInput.focus();
+
+                characterCount.textContent =
+                    `${messageInput.value.length} / 5000`;
+
+                messageInput.dispatchEvent(
+                    new Event("input")
+                );
+            });
+        });
+
+
+    messageInput.addEventListener("input", () => {
+        characterCount.textContent =
+            `${messageInput.value.length} / 5000`;
+
+        messageInput.style.height = "auto";
+
+        messageInput.style.height =
+            `${Math.min(messageInput.scrollHeight, 150)}px`;
+    });
+
+
+    messageInput.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
+            event.preventDefault();
+
+            if (messageInput.value.trim()) {
+                messageForm.requestSubmit();
+            }
+        }
+    });
+
+
+    messageForm.addEventListener("submit", () => {
+        sendButton.disabled = true;
+        sendButton.innerHTML = "<span>Sending...</span>";
+
+        typingIndicator.classList.add("visible");
+
+        setTimeout(scrollToBottom, 50);
+    });
+
+
+    menuButton.addEventListener("click", () => {
+        sidebar.classList.add("mobile-open");
+    });
+
+
+    mobileClose.addEventListener("click", () => {
+        sidebar.classList.remove("mobile-open");
+    });
+
+
+    function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+
+        themeToggle.textContent =
+            theme === "dark" ? "☀️" : "🌙";
+    }
+
+
+    const savedTheme =
+        localStorage.getItem("gemini-theme") || "light";
+
+    applyTheme(savedTheme);
+
+
+    themeToggle.addEventListener("click", () => {
+        const current =
+            document.documentElement.dataset.theme;
+
+        const nextTheme =
+            current === "dark" ? "light" : "dark";
+
+        localStorage.setItem(
+            "gemini-theme",
+            nextTheme
+        );
+
+        applyTheme(nextTheme);
+    });
+
+
+    window.addEventListener("load", scrollToBottom);
+</script>
+
+</body>
+</html>
