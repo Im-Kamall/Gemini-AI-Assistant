@@ -30,7 +30,7 @@ https://gemini-ai-assistant-6yeq.onrender.com
 
 # 💻 GitHub Repository
 
-YOUR_GITHUB_REPOSITORY_LINK
+YOUR_GITHUB_REPOSITORY_LINK: https://github.com/Im-Kamall/Gemini-AI-Assistant
 
 ---
 
